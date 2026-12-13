@@ -16,12 +16,14 @@ export function finderPage({write,head,nav,foot}){write('finder.html',head('Find
 <label>Preferred region<select id="finder-region"><option value="">Anywhere in India</option></select></label>
 <label>Adults<input type="number" id="find-adults" value="2" min="1" max="20" required></label>
 <label>Children<input type="number" id="find-children" value="0" min="0" max="20" required></label>
+</div>
+<details id="cost-options" open><summary>Budget &amp; currency</summary><div class="calendar-controls">
 <label>Group budget (optional)<input type="number" min="0.01" max="1000000000" step="0.01" id="find-budget" placeholder="Total for this trip"></label>
 <label>Currency<select id="find-currency"><option>INR</option><option>GBP</option><option>USD</option><option>EUR</option></select></label>
 <label id="rate-label" hidden><span id="rate-text"></span><input id="find-rate" type="number" step="any" min="0.0001" max="100000" disabled required></label>
 </div>
-<p class="note">For currencies other than INR, enter your own exchange rate. Your preferences stay on this page.</p>
-<fieldset><legend>Interests · match any</legend><div id="finder-interests" class="interest-options"></div></fieldset>
+<p class="note">For currencies other than INR, enter your own exchange rate. Your preferences stay on this page.</p></details>
+<details id="interest-options" open><summary>Interests <span id="interest-count"></span></summary><fieldset><legend>Match any interest</legend><div id="finder-interests" class="interest-options"></div></fieldset></details>
 <details><summary>How matches and costs work</summary>
 <p>Overlapping published listings come first, then provisional dates or holiday references, then seasonal ideas. Month browsing uses usual seasons only. Food means the guide covers food traditions, not a booked tasting. Photography guidance finds guides with photography tips or restrictions, not permission to take pictures.</p>
 <p>Fit is a rounded percentage of available points, not a probability. Dates: 50 published, 30 provisional or reference, 10 seasonal. Interests: up to 30 in proportion to matches. Selected region: 10. Budget: 20 within, 10 unknown, 0 over. Unselected criteria are left out.</p>
@@ -32,9 +34,10 @@ export function finderPage({write,head,nav,foot}){write('finder.html',head('Find
 <div class="actions"><button type="button" data-step="2">← Preferences</button><button type="button" data-step="1">Change dates</button><a id="compare-link" hidden href="#comparison">Compare selections ↑</a></div>
 <p id="finder-status" role="status"></p>
 <p id="browse-note" hidden>Browsing typical seasons. <button type="button" data-step="1">Add an arrival date</button> to build a daily itinerary.</p>
-<div id="journey" hidden><div id="journey-count" role="status"></div><button class="button" type="button" id="journey-build" disabled>Generate itinerary →</button></div>
+<div id="journey" hidden><div><div class="pocket-summary"></div><div id="journey-count" role="status"></div></div><button class="button" type="button" id="journey-build" disabled>Generate itinerary →</button></div>
 <p id="plan-warning" role="alert" tabindex="-1"></p>
 <div id="finder-results" class="festival-grid"></div></div>
 <section id="plan-route" hidden>
+<div class="route-strip"><div class="pocket-summary"></div><a href="#journey-save">Go to save ↓</a></div>
 <div class="actions"><button type="button" data-step="3">← Choose festivals</button><button type="button" data-step="2">Edit preferences</button><button type="button" data-step="1">Change dates</button></div>
 <div id="journey-preview"></div><p id="journey-message" role="status" tabindex="-1"></p></section></div><noscript>Enable JavaScript to find and compare festivals. You can still explore the <a href="index.html">map and guide collection</a>.</noscript></main>` +foot('').replace('<script src="choices.js">','<script src="itineraries.js"></script><script src="smart-finder.js"></script><script src="journey-core.js"></script><script src="journey.js"></script><script src="choices.js">'));}
