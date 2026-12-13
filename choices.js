@@ -11,7 +11,7 @@ if(!fs.length){$('compare-content').replaceChildren();return;}
 const rows=[['Typical season',f=>esc(f.season)+'<p class="note">Annual dates vary.</p>'],['Locations',f=>esc(f.states.map(c=>D.states.find(s=>s.code===c)?.name||c).join(', '))+'<p>'+esc(f.places?.map(p=>p[0]).join(' · ')||f.place)+'</p>'],['Getting there',f=>(f.destinationIds||[]).length?f.destinationIds.map(id=>{const d=D.destinations.find(d=>d.id===id);return `<p><strong>${esc(d.name)}</strong><br>${esc(d.air)}<br>${esc(d.rail)}<br><a href="destinations.html#destination-${d.id}">Planning details &amp; sources →</a></p>`;}).join(''):'Destination transport details have not yet been reviewed.'],['Suggested stay',f=>(f.destinationIds||[]).length?f.destinationIds.map(id=>{const d=D.destinations.find(d=>d.id===id);return `<p>${esc(d.name)}: ${esc(d.stay)}</p>`;}).join('')+'<p class="note">Editorial suggestions, excluding long-distance travel.</p>':'Not yet reviewed.'],['Experiences',f=>'<ul>'+(f.rituals||[f.description]).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'],['Food traditions',f=>esc(f.food||'Not yet documented.')],['Practical considerations',f=>'<ul>'+(f.tips||[]).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'],['Upcoming dates & confidence',dates],['Accessibility',()=> 'Access, quiet spaces, seating and step-free routes have not been audited. Ask the venue about your needs.']];$('compare-content').innerHTML='<div class="comparison-scroll" tabindex="0" role="region" aria-label="Festival comparison; scroll horizontally on small screens"><table class="comparison-table"><caption>Side-by-side festival comparison</caption><thead><tr><th scope="col">Explore</th>'+fs.map(f=>`<th scope="col"><a href="festivals/${f.id}.html">${esc(f.name)}</a><div class="actions"><button data-compare="${f.id}" aria-pressed="true">Remove</button><button data-save="${f.id}">♡ Save festival</button></div></th>`).join('')+'</tr></thead><tbody>'+rows.map(([label,render])=>'<tr><th scope="row">'+label+'</th>'+fs.map(f=>'<td>'+render(f)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';U.refresh();}
 new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('[data-compare]')||n.querySelector?.('[data-compare]')))))sync();}).observe(document.body,{childList:true,subtree:true});
 if($('finder-results')){for(let m=1;m<=12;m++)$('finder-month').insertAdjacentHTML('beforeend',`<option value="${m}">${new Intl.DateTimeFormat('en',{month:'long'}).format(new Date(2026,m-1,1))}</option>`);[...new Set(D.states.map(s=>s.region))].sort().forEach(r=>$('finder-region').insertAdjacentHTML('beforeend',`<option>${esc(r)}</option>`));const interests=[...new Set(D.festivals.flatMap(f=>f.categories))].sort().concat('Food traditions','Photography guidance');$('finder-interests').innerHTML=interests.map((i,n)=>`<label class="check"><input type="checkbox" value="${esc(i)}" id="interest-${n}"> ${esc(i)}</label>`).join('');
-const form=$('finder-form'),status=$('finder-status'),grid=$('finder-results');
+const form=$('plan-fields'),status=$('finder-status'),grid=$('finder-results');
 const field=name=>$('find-'+name);
 function controls(){
  const foreign=field('currency').value!=='INR';
@@ -23,7 +23,7 @@ function controls(){
 }
 function render(){
  controls();
- if(!form.checkValidity()){status.textContent='Complete the highlighted fields to see matches.';grid.replaceChildren();return;}
+ if(!form.checkValidity()){window.planStep(3);status.textContent='Complete the highlighted fields to see matches.';grid.replaceChildren();return;}
  const currency=field('currency').value;
  const money=n=>new Intl.NumberFormat('en-GB',{currency,style:'currency'}).format(n);
  const p={currency,start:field('start').value,days:+field('days').value,month:$('finder-month').value,
@@ -32,7 +32,7 @@ function render(){
    interests:[...$('finder-interests').querySelectorAll('input:checked')].map(n=>n.value)};
  let data;
  try{data=window.AtlasRecommend(D,window.ATLAS_ITINERARIES,p);}
- catch(error){status.textContent=error.message;grid.replaceChildren();return;}
+ catch(error){window.planStep(3);status.textContent=error.message;grid.replaceChildren();return;}
  const {results,end}=data;
  const dated=results.filter(r=>r.tier).length;
  status.textContent=(p.start?p.start+' to '+end+' · '+'Overlapping listings: '+dated+' · Seasonal ideas: '+(results.length-dated):results.length+' festivals · typical seasons only')+
@@ -41,19 +41,24 @@ function render(){
    const timing=tier===2?'Published listing':tier===1?'Provisional or holiday reference':p.start?'Season only · no matching listing':'Typical season';
    const dates=events.map(e=>`<p><strong>${esc(e.status)}</strong> · ${esc(e.start)}${e.end===e.start?'':' to '+esc(e.end)}<br>${esc(e.place)}<br>${esc(e.note||'')} <a href="${esc(e.source)}">Source ↗</a> · checked ${esc(e.checked)}</p>${U.reviewNote(e)}`).join('');
    const estimate=route?`<p><strong>${money(cost)} for the group</strong> · illustrative ${p.days}-day estimate for ${esc(route.place)}${fits===null?'':fits?' · within budget':' · over budget'}<br>Based on the <a href="itinerary-${route.id}.html">${route.days.length}-day route</a> with ${route.budget.buffer}% contingency. Excludes travel to the region.</p>`:'<p>No local cost estimate available.</p>';
-   return `<div class="finder-match">${p.start?`<div class="journey-pick"><label class="check"><input type="checkbox" data-journey="${esc(f.id)}"> Include ${esc(f.name)}</label><a href="#journey">Itinerary builder ↑</a></div>`:''}<div class="match-reason"><strong>${timing}</strong>
+   return `<div class="finder-match">${p.start?`<div class="journey-pick"><label class="check"><input type="checkbox" data-journey="${esc(f.id)}"> Include ${esc(f.name)}</label></div>`:''}<div class="match-reason"><strong>${timing}</strong>
    ${score===null?'':`<details><summary>${score}% fit · why?</summary>${parts.map(([k,v,max])=>k+' '+v+'/'+max).join(' · ')}</details>`}
    ${matches.length?'<p>'+esc(matches.join(' · '))+'</p>':''}
    ${p.region?'<p>Region: '+esc(p.region)+'</p>':''}${dates}${estimate}</div>${U.card(f)}</div>`;
  }).join(''):'<div class="empty"><h2>No matches yet</h2><p>Try another travel window, a wider region or fewer interests.</p></div>';
  window.journeyResults(results,p);
+ window.planStep(3);
  U.refresh();sync();
 }
 field('currency').onchange=()=>{field('rate').value='';};
-form.addEventListener('input',()=>{controls();status.textContent='Preferences changed. Select Find my festivals to update.';grid.replaceChildren();});
-form.addEventListener('change',render);
-form.addEventListener('submit',e=>{e.preventDefault();render();status.focus();});
-status.tabIndex=-1;
-$('reset-finder').onclick=()=>{form.reset();render();};
-$('clear-comparison').onclick=()=>{ids=[];persist();};$('copy-comparison').onclick=()=>U.copy(new URL('finder.html?compare='+encodeURIComponent(ids.join(','))+'#comparison',base).href);render();renderCompare();}sync();
+form.addEventListener('input',controls);
+form.addEventListener('change',controls);
+document.getElementById('dates-next').onclick=()=>{if(form.reportValidity())window.planStep(2);};
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(!$('plan-dates').hidden)window.planStep(2);
+ else render();
+});
+$('reset-finder').onclick=()=>{form.reset();controls();window.planStep(1);};
+$('clear-comparison').onclick=()=>{ids=[];persist();};$('copy-comparison').onclick=()=>U.copy(new URL('finder.html?compare='+encodeURIComponent(ids.join(','))+'#comparison',base).href);controls();renderCompare();}sync();
 })();

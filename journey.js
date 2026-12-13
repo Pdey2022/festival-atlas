@@ -5,9 +5,29 @@ const panel=$('journey'),preview=$('journey-preview'),message=$('journey-message
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let current=[],prefs,draft;
 const chosen=new Set();
-let rebuild=false;
+const warning=$('plan-warning');
+const steps=[...document.querySelectorAll('.plan-progress li')];
+window.planStep=step=>{
+ steps.forEach((item,i)=>{
+   if(i+1===step)item.setAttribute('aria-current','step');
+   else item.removeAttribute('aria-current');
+   item.classList.toggle('complete',i+1<step);
+ });
+ $('plan-fields').hidden=step>2;
+ $('plan-dates').hidden=$('plan-dates').disabled=step!==1;
+ $('plan-preferences').hidden=$('plan-preferences').disabled=step!==2;
+ $('plan-matches').hidden=step!==3;
+ $('plan-route').hidden=step!==4;
+ const heading=$('plan-title');
+ heading.textContent='Step '+step+' of 4 · '+['Travel dates','Preferences','Choose festivals','Your itinerary'][step-1];
+ heading.focus({preventScroll:true});
+ $('finder-form').scrollIntoView({block:'start'});
+};
+document.querySelectorAll('#finder-form [data-step]').forEach(button=>{
+ button.onclick=()=>window.planStep(Number(button.dataset.step));
+});
 function clear(){
- draft=null;preview.replaceChildren();message.textContent='';
+ warning.textContent='';draft=null;preview.replaceChildren();message.textContent='';
 }
 function selected(){
  return [...document.querySelectorAll('[data-journey]:checked')].map(b=>current.find(r=>r.f.id===b.dataset.journey));
@@ -20,25 +40,23 @@ function update(){
  document.querySelectorAll('[data-journey]').forEach(b=>b.disabled=!b.checked&&picks.length>=3);
 }
 window.journeyResults=(results,p)=>{
- current=results;prefs=p;panel.hidden=!p.start||!results.length;
+ $('browse-note').hidden=!!p.start;current=results;prefs=p;panel.hidden=!p.start||!results.length;
  document.querySelectorAll('[data-journey]').forEach(b=>b.checked=chosen.has(b.dataset.journey));
  update();
  if(panel.hidden)return;
  const missing=[...chosen].filter(id=>!results.some(r=>r.f.id===id));
  if(missing.length){
-   message.textContent='Some selections no longer match your filters. Adjust your preferences to restore them or select a new route.';
- }else if(rebuild&&chosen.size)build(false);
+   warning.textContent='Some selections no longer match your filters. Adjust your preferences to restore them or select a new route.';
+ }
 };
-$('finder-form').addEventListener('reset',()=>{chosen.clear();rebuild=false;});
-$('finder-form').addEventListener('input',()=>{clear();panel.hidden=true;});
+$('plan-fields').addEventListener('reset',()=>{chosen.clear();clear();});
+$('plan-fields').addEventListener('input',()=>{clear();panel.hidden=true;});
 $('finder-results').addEventListener('change',e=>{if(!e.target.matches('[data-journey]'))return;
  chosen.clear();
  selected().forEach(r=>chosen.add(r.f.id));
- rebuild=false;
+
  update();});
-$('journey-build').onclick=()=>build(true);
-function build(focus){
- rebuild=true;
+$('journey-build').onclick=()=>{
  clear();
  try{
    draft=window.AtlasJourney(window.ATLAS,selected(),prefs);
@@ -60,7 +78,7 @@ function build(focus){
      }catch(error){message.textContent=error.message;}
      message.focus();
    };
- }catch(error){message.textContent=error.message;}
- if(focus)panel.focus();
+   window.planStep(4);
+ }catch(error){warning.textContent=error.message;warning.focus();}
 };
 })();
