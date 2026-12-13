@@ -4,6 +4,8 @@ const $=id=>document.getElementById(id);
 const panel=$('journey'),preview=$('journey-preview'),message=$('journey-message');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let current=[],prefs,draft;
+const chosen=new Set();
+let rebuild=false;
 function clear(){
  draft=null;preview.replaceChildren();message.textContent='';
 }
@@ -19,11 +21,24 @@ function update(){
 }
 window.journeyResults=(results,p)=>{
  current=results;prefs=p;panel.hidden=!p.start||!results.length;
+ document.querySelectorAll('[data-journey]').forEach(b=>b.checked=chosen.has(b.dataset.journey));
  update();
+ if(panel.hidden)return;
+ const missing=[...chosen].filter(id=>!results.some(r=>r.f.id===id));
+ if(missing.length){
+   message.textContent='Some selections no longer match your filters. Adjust your preferences to restore them or select a new route.';
+ }else if(rebuild&&chosen.size)build(false);
 };
+$('finder-form').addEventListener('reset',()=>{chosen.clear();rebuild=false;});
 $('finder-form').addEventListener('input',()=>{clear();panel.hidden=true;});
-$('finder-results').addEventListener('change',e=>{if(e.target.matches('[data-journey]'))update();});
-$('journey-build').onclick=()=>{
+$('finder-results').addEventListener('change',e=>{if(!e.target.matches('[data-journey]'))return;
+ chosen.clear();
+ selected().forEach(r=>chosen.add(r.f.id));
+ rebuild=false;
+ update();});
+$('journey-build').onclick=()=>build(true);
+function build(focus){
+ rebuild=true;
  clear();
  try{
    draft=window.AtlasJourney(window.ATLAS,selected(),prefs);
@@ -46,6 +61,6 @@ $('journey-build').onclick=()=>{
      message.focus();
    };
  }catch(error){message.textContent=error.message;}
- panel.focus();
+ if(focus)panel.focus();
 };
 })();

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "contentVersion": "dc4f778f5768c590",
+  "contentVersion": "452b49a381c8b711",
   "shell": [
     "journey-core.js",
     "journey.js",
