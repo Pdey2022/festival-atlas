@@ -1,7 +1,9 @@
 {
   "version": 1,
-  "contentVersion": "43d6fd78d2a93535",
+  "contentVersion": "dc4f778f5768c590",
   "shell": [
+    "journey-core.js",
+    "journey.js",
     "smart-finder.js",
     "itineraries.html",
     "itineraries.css",

@@ -17,6 +17,20 @@ function refresh(){document.querySelectorAll('[data-plan]').forEach(b=>{const ad
 document.addEventListener('atlas:upcoming-rendered',refresh);
 function mapUpdate(){document.dispatchEvent(new CustomEvent('atlas:trip-updated',{detail:{trip}}));}
 function persist(){try{collection.trips.find(r=>r.id===collection.active).trip=trip;localStorage.setItem(collectionKey,JSON.stringify(collection));localStorage.setItem(key,JSON.stringify(trip));persistent=true;}catch{persistent=false;UI.toast('Trip kept for this page only. Download a backup before leaving.');}refresh();mapUpdate();showOverview();tripManager();}
+if($('journey'))window.saveGeneratedTrip=value=>{
+ if(!persistent)throw Error('Browser storage is unavailable. Enable it before saving a trip.');
+ const saved=localStorage.getItem(collectionKey);
+ if(!saved)throw Error('Trip storage changed. Reload the finder before saving.');
+ const latest=T.collection(JSON.parse(saved),DB.festivals);
+ if(latest.trips.length>=50)throw Error('You have 50 trips. Back up and remove one before saving.');
+ const id=newId(),next=T.normalize(value,DB.festivals);
+ latest.trips.push({id,archived:false,trip:next});latest.active=id;
+ try{localStorage.setItem(collectionKey,JSON.stringify(latest));}
+ catch{throw Error('Could not save the trip. Check available browser storage.');}
+ collection=latest;trip=next;
+ try{localStorage.setItem(key,JSON.stringify(next));}catch{}
+ refresh();
+};
 function add(id){const f=DB.festivals.find(f=>f.id===id);if(!f)return;if(trip.entries.some(e=>e.id===id)){UI.toast('Already in your trip. Open My trip to add dates and notes.');return;}trip.entries.push({id,country:f.country||'IN',date:'',arrival:'',departure:'',place:f.places?.[0]?.[0]||f.locations[0]?.text||'',notes:'',bookings:T.bookings()});persist();if($('trip-items'))render();UI.toast(persistent?'Added to your trip.':'Added for this page only; download a backup.');}
 // Make trip planning available beside every existing Save button, including filtered cards.
 function decorate(){document.querySelectorAll('[data-save]').forEach(b=>{if(b.parentElement.querySelector('[data-plan]'))return;const p=document.createElement('button');p.type='button';p.dataset.plan=b.dataset.save;b.after(p);});refresh();}
