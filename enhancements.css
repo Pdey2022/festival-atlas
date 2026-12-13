@@ -156,3 +156,13 @@ img{max-width:100%}
 .visitor-guide summary{cursor:pointer;min-height:44px;display:list-item;align-content:center;font-weight:600;padding:.6rem 0}
 .visitor-guide summary:focus-visible{outline:3px solid #a75132;outline-offset:3px}.visitor-sources a{overflow-wrap:anywhere}
 @media(max-width:600px){.visitor-guide .guide-intro{font-size:1.15rem}.visitor-guide details{padding:.25rem .75rem}}
+
+/* Personalised finder */
+#finder-form .calendar-controls label{min-width:0}
+#finder-form [hidden]{display:none}
+#finder-form input:not([type=checkbox]){box-sizing:border-box;width:100%;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:.65rem;background:#fffef9;color:#243e37;border:1px solid #b9c4bb;border-radius:8px}
+#finder-form details,#finder-results details{margin:.7rem 0}
+#finder-form summary,#finder-results summary{cursor:pointer;font-weight:600}
+#finder-results .match-reason{overflow-wrap:anywhere;line-height:1.55}
+#finder-results .match-reason p{margin:.6rem 0}
+#finder-status{scroll-margin-top:7rem}
