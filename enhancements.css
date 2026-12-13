@@ -166,3 +166,14 @@ img{max-width:100%}
 #finder-results .match-reason{overflow-wrap:anywhere;line-height:1.55}
 #finder-results .match-reason p{margin:.6rem 0}
 #finder-status{scroll-margin-top:7rem}
+
+#journey[hidden]{display:none}
+#journey,#finder-results,#journey-message{scroll-margin-top:7rem}
+#journey{margin:1.5rem 0;overflow-wrap:anywhere}
+.journey-pick{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem;padding:.8rem 0}
+.journey-pick label{font-weight:700;cursor:pointer}
+.journey-pick input{width:1.2rem;height:1.2rem}
+.journey-pick a{font-size:.85rem}
+.journey-days{list-style:none;padding:0;max-height:60vh;overflow:auto}
+.journey-days li{padding:1rem;border-left:3px solid #967345;background:#fffdf8;margin:.6rem 0}
+#journey-message:not(:empty){font-weight:600;padding:1rem;background:#eaf0df}

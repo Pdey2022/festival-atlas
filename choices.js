@@ -24,7 +24,7 @@ function render(){
  if(!form.checkValidity()){status.textContent='Complete the highlighted fields to see matches.';grid.replaceChildren();return;}
  const currency=field('currency').value;
  const money=n=>new Intl.NumberFormat('en-GB',{currency,style:'currency'}).format(n);
- const p={start:field('start').value,days:+field('days').value,month:$('finder-month').value,
+ const p={currency,start:field('start').value,days:+field('days').value,month:$('finder-month').value,
    region:$('finder-region').value,adults:+field('adults').value,children:+field('children').value,
    budget:field('budget').value?+field('budget').value:null,rate:currency==='INR'?1:+field('rate').value,
    interests:[...$('finder-interests').querySelectorAll('input:checked')].map(n=>n.value)};
@@ -39,11 +39,12 @@ function render(){
    const timing=tier===2?'Published listing':tier===1?'Provisional or holiday reference':p.start?'Season only · no matching listing':'Typical season';
    const dates=events.map(e=>`<p><strong>${esc(e.status)}</strong> · ${esc(e.start)}${e.end===e.start?'':' to '+esc(e.end)}<br>${esc(e.place)}<br>${esc(e.note||'')} <a href="${esc(e.source)}">Source ↗</a> · checked ${esc(e.checked)}</p>${U.reviewNote(e)}`).join('');
    const estimate=route?`<p><strong>${money(cost)} for the group</strong> · illustrative ${p.days}-day estimate for ${esc(route.place)}${fits===null?'':fits?' · within budget':' · over budget'}<br>Based on the <a href="itinerary-${route.id}.html">${route.days.length}-day route</a> with ${route.budget.buffer}% contingency. Excludes travel to the region.</p>`:'<p>No local cost estimate available.</p>';
-   return `<div class="finder-match"><div class="match-reason"><strong>${timing}</strong>
+   return `<div class="finder-match">${p.start?`<div class="journey-pick"><label class="check"><input type="checkbox" data-journey="${esc(f.id)}"> Include ${esc(f.name)}</label><a href="#journey">Preview route ↑</a></div>`:''}<div class="match-reason"><strong>${timing}</strong>
    ${score===null?'':`<details><summary>${score}% fit · why?</summary>${parts.map(([k,v,max])=>k+' '+v+'/'+max).join(' · ')}</details>`}
    ${matches.length?'<p>'+esc(matches.join(' · '))+'</p>':''}
    ${p.region?'<p>Region: '+esc(p.region)+'</p>':''}${dates}${estimate}</div>${U.card(f)}</div>`;
  }).join(''):'<div class="empty"><h2>No matches yet</h2><p>Try another travel window, a wider region or fewer interests.</p></div>';
+ window.journeyResults(results,p);
  U.refresh();sync();
 }
 field('currency').onchange=()=>{field('rate').value='';};
