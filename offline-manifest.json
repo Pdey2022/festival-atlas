@@ -1,7 +1,8 @@
 {
   "version": 1,
-  "contentVersion": "960f4a0bc96ccff3",
+  "contentVersion": "43d6fd78d2a93535",
   "shell": [
+    "smart-finder.js",
     "itineraries.html",
     "itineraries.css",
     "itineraries.js",
