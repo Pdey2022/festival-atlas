@@ -48,3 +48,36 @@ window.AtlasUI={refresh,toast,copy,card,reviewNote};refresh();
 
 // Country navigation uses explicit links; it never changes an active itinerary.
 (()=>{const header=document.querySelector('body>header');if(!header||header.querySelector('.country-switcher'))return;const base=new URL('.',document.currentScript.src),current=location.pathname.split('/').pop()||'index.html';const bar=document.createElement('nav');bar.className='country-switcher';bar.setAttribute('aria-label','Country selection');bar.innerHTML='<a href="'+new URL('countries.html',base)+'">Countries</a><a href="'+new URL('index.html',base)+'" '+(current!=='china.html'&&current!=='countries.html'?'aria-current="page"':'')+'>India</a><a href="'+new URL('china.html',base)+'" '+(current==='china.html'?'aria-current="page"':'')+'>China <span>Preview</span></a>';header.after(bar);})();
+
+// Keep the original navigation for desktop and pages with a different menu.
+(()=>{
+ const header=document.querySelector('body > header');
+ const nav=header?.querySelector('nav[aria-label="Main navigation"]');
+ if(!nav)return;
+ const tabs=[
+  ['index','Explore','M3 10L12 3L21 10V21H15V14H9V21H3Z'],
+  ['calendar','Calendar','M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7'],
+  ['finder','Plan','M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3M15 15L21 21'],
+  ['trip','My trip','M3 7H21V21H3ZM8 7V3H16V7M8 11V17M16 11V17'],
+  ['saved','Saved','M5 3H19V21L12 16L5 21Z']
+ ];
+ const links=tabs.map(([page])=>nav.querySelector('a[href$="'+page+'.html"]'));
+ if(links.some(link=>!link))return;
+ const dock=document.createElement('nav');
+ dock.className='atlas-dock';
+ dock.setAttribute('aria-label','Quick navigation');
+ tabs.forEach(([page,label,path],i)=>{
+   const a=document.createElement('a');
+   a.href=links[i].href;
+   const active=(location.pathname.split('/').pop()||'index.html')===page+'.html';
+   if(active){
+     a.setAttribute('aria-current','page');
+     if(page==='finder')a.href='#finder-form';
+   }
+   if(page==='finder')a.setAttribute('aria-label','Plan a trip and compare festivals');
+   a.innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>'+label;
+   dock.append(a);
+ });
+ document.body.append(dock);
+ document.body.classList.add('has-atlas-dock');
+})();

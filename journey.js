@@ -5,6 +5,19 @@ const panel=$('journey'),preview=$('journey-preview'),message=$('journey-message
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let current=[],prefs,draft;
 const chosen=new Set();
+if(matchMedia('(max-width:680px)').matches){
+ $('cost-options').open=false;
+ $('interest-options').open=false;
+}
+function countInterests(){
+ const n=$('finder-interests').querySelectorAll(':checked').length;
+ $('interest-count').textContent=n?' · '+n+' selected':'';
+}
+$('finder-interests').addEventListener('change',countInterests);
+$('plan-fields').addEventListener('invalid',e=>{
+ const group=e.target.closest('details');
+ if(group)group.open=true;
+},true);
 const warning=$('plan-warning');
 const steps=[...document.querySelectorAll('.plan-progress li')];
 window.planStep=step=>{
@@ -40,6 +53,13 @@ function update(){
  document.querySelectorAll('[data-journey]').forEach(b=>b.disabled=!b.checked&&picks.length>=3);
 }
 window.journeyResults=(results,p)=>{
+ if(p.start){
+   const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(new Date(p.start+'T12:00:00'));
+   const group=p.adults+p.children;
+   document.querySelectorAll('.pocket-summary').forEach(el=>{
+     el.textContent=date+' · '+p.days+(p.days===1?' day':' days')+' · '+group+(group===1?' traveller':' travellers');
+   });
+ }
  $('browse-note').hidden=!!p.start;current=results;prefs=p;panel.hidden=!p.start||!results.length;
  document.querySelectorAll('[data-journey]').forEach(b=>b.checked=chosen.has(b.dataset.journey));
  update();
@@ -49,7 +69,7 @@ window.journeyResults=(results,p)=>{
    warning.textContent='Some selections no longer match your filters. Adjust your preferences to restore them or select a new route.';
  }
 };
-$('plan-fields').addEventListener('reset',()=>{chosen.clear();clear();});
+$('plan-fields').addEventListener('reset',()=>{chosen.clear();clear();queueMicrotask(countInterests);});
 $('plan-fields').addEventListener('input',()=>{clear();panel.hidden=true;});
 $('finder-results').addEventListener('change',e=>{if(!e.target.matches('[data-journey]'))return;
  chosen.clear();
