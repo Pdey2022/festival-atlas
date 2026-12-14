@@ -1,6 +1,7 @@
 (function(root){
 'use strict';
-const money=n=>Math.round(n*100)/100;
+const estimate=typeof module==='object'?require('./allowance'):root.AtlasAllowance;
+
 function recommend(db,routes,p){
  const {start='',month='',region='',interests=[],days,adults,children,budget,rate}=p;
  if(![days,adults,children].every(Number.isInteger)||days<1||days>60||adults<1||adults>20||children<0||children>20||
@@ -26,15 +27,7 @@ function recommend(db,routes,p){
    const published=events.some(e=>e.status==='Published listing'&&!e.nationwide&&e.kind!=='Holiday reference');
    const tier=published?2:events.length?1:0;
    const route=routes.find(r=>r.festival===f.id&&f.places?.some(place=>place[0]===r.place&&(!region||inRegion(place[1]))));
-   const people=adults+children;
-   let cost=null;
-   if(route){
-     const b=route.budget;
-     const rooms=Math.ceil(people/2);
-     const stay=b.accommodation/route.nights*rooms*(days-1);
-     const daily=(b.food+b.transport+b.tickets+b.other)/b.travellers/route.days.length;
-     cost=money((stay+daily*people*days)*(1+b.buffer/100)/rate);
-   }
+   const cost=estimate(route,p,days,days-1).total;
    const fits=cost!==null&&budget!==null?cost<=budget:null;
    const parts=[];
    if(start)parts.push(['Dates',tier===2?50:tier===1?30:10,50]);

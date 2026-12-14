@@ -1,5 +1,6 @@
 (function(root){
 'use strict';
+const estimate=typeof module==='object'?require('./allowance'):root.AtlasAllowance;
 const T=typeof module==='object'?require('./trip-core.js'):root.AtlasTrip;
 const orders=xs=>xs.length?xs.flatMap(x=>orders(xs.filter(y=>y!==x)).map(rest=>[x,...rest])):[[]];
 function generate(db,selected,p){
@@ -53,14 +54,15 @@ function generate(db,selected,p){
    const notes=[status];
    const transfer=i>0&&legs[i-1]!==0;
    const first=from+Number(transfer),nights=Math.min(until,dates.length-1)-from;
-   if(s.route){
-     priced++;
-     const b=s.route.budget;
-     const share=(until-from)*people/(s.route.days.length*b.travellers);
-     for(const k of ['food','tickets','transport'])budget[k]+=Math.round(b[k]*share/p.rate*100)/100;
-     budget.accommodation+=Math.round(b.accommodation/s.route.nights*nights*Math.ceil(people/2)/p.rate*100)/100;
-     budget.buffer=Math.max(budget.buffer,b.buffer);
+   const local=s.route?.place===s.place?s.route:null;
+   if(local)priced++;
+   const allowance=estimate(local,p,until-from,nights).budget;
+   for(const k of ['food','tickets','transport','accommodation']){
+     budget[k]+=allowance[k];
+     if(budget[k]>1e8)throw Error('Check the exchange rate and group size.');
    }
+   budget.buffer=Math.max(budget.buffer,allowance.buffer);
+   notes.push((local?'Route sample':'General allowance')+' · '+(p.style||'standard')+' · '+p.adults+' adults, '+p.children+' children · child food & activities '+(p.childPercent??100)+'%'+(p.currency==='INR'?'':' · INR '+p.rate+' per '+p.currency));
    for(let j=from;j<until;j++){
      let task;
      if(j===from&&transfer)task='Transfer from '+seq[i-1].place+' · '+(legs[i-1]===null?'distance unavailable':Math.round(legs[i-1])+' km straight line')+'. Check connections and overnight needs.';

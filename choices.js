@@ -26,7 +26,7 @@ function render(){
  if(!form.checkValidity()){window.planStep(3);status.textContent='Complete the highlighted fields to see matches.';grid.replaceChildren();return;}
  const currency=field('currency').value;
  const money=n=>new Intl.NumberFormat('en-GB',{currency,style:'currency'}).format(n);
- const p={currency,start:field('start').value,days:+field('days').value,month:$('finder-month').value,
+ const p={currency,style:field('style').value,childPercent:+field('child').value,start:field('start').value,days:+field('days').value,month:$('finder-month').value,
    region:$('finder-region').value,adults:+field('adults').value,children:+field('children').value,
    budget:field('budget').value?+field('budget').value:null,rate:currency==='INR'?1:+field('rate').value,
    interests:[...$('finder-interests').querySelectorAll('input:checked')].map(n=>n.value)};
@@ -40,7 +40,8 @@ function render(){
  grid.innerHTML=results.length?results.map(({f,tier,events,matches,route,cost,fits,score,parts})=>{
    const timing=tier===2?'Published listing':tier===1?'Provisional or holiday reference':p.start?'Season only · no matching listing':'Typical season';
    const dates=events.map(e=>`<p><strong>${esc(e.status)}</strong> · ${esc(e.start)}${e.end===e.start?'':' to '+esc(e.end)}<br>${esc(e.place)}<br>${esc(e.note||'')} <a href="${esc(e.source)}">Source ↗</a> · checked ${esc(e.checked)}</p>${U.reviewNote(e)}`).join('');
-   const estimate=route?`<p><strong>${money(cost)} for the group</strong> · illustrative ${p.days}-day estimate for ${esc(route.place)}${fits===null?'':fits?' · within budget':' · over budget'}<br>Based on the <a href="itinerary-${route.id}.html">${route.days.length}-day route</a> with ${route.budget.buffer}% contingency. Excludes travel to the region.</p>`:'<p>No local cost estimate available.</p>';
+   const basis=route?`<a href="itinerary-${route.id}.html">${esc(route.place)} sample</a>`:'General India allowance';
+   const estimate=`<p><strong>${money(cost)} for the group</strong> · ${money(cost/p.days)}/day ${fits===null?'':fits?' · within budget':' · over budget'}<br>${basis} · ${esc(p.style)} · excludes intercity travel.</p>`;
    return `<div class="finder-match">${p.start?`<div class="journey-pick"><label class="check"><input type="checkbox" data-journey="${esc(f.id)}"> Include ${esc(f.name)}</label></div>`:''}<div class="match-reason"><strong>${timing}</strong>
    ${score===null?'':`<details><summary>${score}% fit · why?</summary>${parts.map(([k,v,max])=>k+' '+v+'/'+max).join(' · ')}</details>`}
    ${matches.length?'<p>'+esc(matches.join(' · '))+'</p>':''}
@@ -50,7 +51,39 @@ function render(){
  window.planStep(3);
  U.refresh();sync();
 }
-field('currency').onchange=()=>{field('rate').value='';};
+let lookup;
+function cancelRate(){
+ lookup?.abort();
+ lookup=null;
+ $('fx-status').textContent='';
+}
+field('rate').addEventListener('input',()=>{
+ cancelRate();
+ $('fx-status').textContent='Manual exchange rate.';
+});
+form.addEventListener('reset',cancelRate);
+field('currency').onchange=async()=>{
+ cancelRate();
+ const currency=field('currency').value;
+ const input=field('rate'),label=$('fx-status');
+ input.value='';
+ controls();
+ if(currency==='INR')return;
+ const request=lookup=new AbortController();
+ label.textContent='Checking Frankfurter for the latest reference rate…';
+ const timer=setTimeout(()=>request.abort(),6500);
+ try{
+   const res=await fetch('https://api.frankfurter.dev/v2/rates?base='+currency+'&quotes=INR',{signal:request.signal,referrerPolicy:'no-referrer'});
+   if(!res.ok)throw Error();
+   const [row]=await res.json();
+   if(lookup!==request)return;
+   if(row.base!==currency||row.quote!=='INR'||!Number.isFinite(row.rate)||row.rate<=0||row.rate>100000||!window.AtlasTrip.validDate(row.date))throw Error();
+   input.value=row.rate;
+   label.textContent='Frankfurter reference rate · '+row.date+'.';
+ }catch{
+   if(lookup===request)label.textContent='Rate unavailable. Enter INR per '+currency+' or choose INR.';
+ }finally{clearTimeout(timer);}
+};
 form.addEventListener('input',controls);
 form.addEventListener('change',controls);
 document.getElementById('dates-next').onclick=()=>{if(form.reportValidity())window.planStep(2);};
