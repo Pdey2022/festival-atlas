@@ -82,11 +82,16 @@ $('journey-build').onclick=()=>{
    draft=window.AtlasJourney(window.ATLAS,selected(),prefs);
    const {plan,trip,priced,total}=draft;
    const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:prefs.currency}).format(n);
-   const partial=priced<trip.entries.length;
-   const amount=priced?(partial?'Partial estimate: ':'Local estimate: ')+money(total)+' for '+trip.budget.travellers+' travellers, including '+trip.budget.buffer+'% contingency.':'No cost estimates available.';
-   const limit=prefs.budget===null?'':' Your budget: '+money(prefs.budget)+'. '+(total>prefs.budget?'Estimated costs already exceed your budget.':partial?'Some stops are unpriced.':'Allow extra for transfers and exclusions.');
+   const totals=window.AtlasTrip.budgetTotals(trip.budget);
+   const gap=prefs.budget===null?null:prefs.budget-total;
+   const advice=gap===null?'':gap>=0?'Within budget by '+money(gap)+' before exclusions.':'Over budget by '+money(-gap)+'. '+(prefs.style==='budget'?'Try a shorter stay.':'Try a lower travel style under Edit preferences.');
+   const costs=[['Rooms',trip.budget.accommodation],['Food',trip.budget.food],['Local travel',trip.budget.transport],['Activities',trip.budget.tickets],['Contingency ('+trip.budget.buffer+'%)',totals.buffer]];
    preview.innerHTML=`<h3>${trip.entries.map(e=>esc(e.place)).join(' → ')}</h3>
-   <p>${esc(amount+limit)} ${priced} of ${trip.entries.length} stops priced. Unpriced categories remain blank or zero in My Trip. Intercity journeys, flights, permits and insurance are excluded.</p>
+   <section class="info-box"><h3>${money(total)} · ${esc(prefs.style)} estimate</h3>
+   <p>${money(total/prefs.days)} per day for the group · ${money(totals.perPerson)} per person on average</p>
+   <strong>${esc(advice)}</strong>
+   <dl class="allowances">${costs.map(([key,value])=>`<dt>${key}</dt><dd>${money(value)}</dd>`).join('')}</dl>
+   <p class="note">Stops using route samples: ${priced} · General allowances: ${trip.entries.length-priced}. Excludes intercity travel, flights, permits and insurance. ${prefs.currency==='INR'?'':esc('INR '+prefs.rate+' per '+prefs.currency+'. '+$('fx-status').textContent)}</p></section>
    <p class="note">Suggested order uses the first best-status listing for each festival and favours shorter known distances. Distances are straight lines, not road lengths. A transfer day is reserved between different places; check actual travel times. Seasonal and provisional ideas are saved as notes, without festival visit dates. Stay dates are personal plans.</p>
    <ol class="journey-days">${plan.map((day,i)=>`<li><strong>Day ${i+1} · ${day.date} · ${esc(day.place)}</strong><br>${esc(day.task)}</li>`).join('')}</ol>
    <div class="actions"><button type="button" id="journey-save">Save as a new trip</button><a href="trip.html">Open My Trip →</a></div>`;
@@ -98,6 +103,8 @@ $('journey-build').onclick=()=>{
      }catch(error){message.textContent=error.message;}
      message.focus();
    };
+   $('route-map').open=trip.entries.length>1;
+   window.renderJourneyMap(trip);
    window.planStep(4);
  }catch(error){warning.textContent=error.message;warning.focus();}
 };

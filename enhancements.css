@@ -229,3 +229,14 @@ img{max-width:100%}
  #plan-route .actions{gap:6px}
  #plan-route button{padding:10px}
 }
+
+.allowances{display:grid;grid-template-columns:1fr auto;gap:.75rem;font-variant-numeric:tabular-nums}
+.allowances dd{margin:0;text-align:right}
+#route-map{margin:1rem 0}
+#route-map>summary{color:#214639;font-size:1.1rem}
+#trip-map-list li{margin:0 0 1rem;overflow-wrap:anywhere}
+#trip-map-list button{min-height:44px;white-space:normal;text-align:left}
+#trip-map-list button[aria-pressed=true]{background:#94421e;color:white}
+#trip-map-pins [data-pin]{cursor:pointer;pointer-events:auto}
+#trip-map-pins .active-pin circle{fill:#94421e;stroke:#ffc478;stroke-width:5}
+#trip-map-list summary{cursor:pointer}

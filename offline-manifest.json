@@ -1,7 +1,8 @@
 {
   "version": 1,
-  "contentVersion": "d39cd2e9961ddf5c",
+  "contentVersion": "fa6d866647cc080b",
   "shell": [
+    "allowance.js",
     "journey-core.js",
     "journey.js",
     "smart-finder.js",

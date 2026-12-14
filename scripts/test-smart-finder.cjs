@@ -4,7 +4,7 @@ const search=p=>find(db,routes,{...base,...p});
 const pick=(p,id)=>search(p).results.find(r=>r.f.id===id);
 const k=pick({region:'East',interests:['Arts','Harvest']},'durga-puja');
 assert.equal(k.cost,16330);assert.equal(k.fits,true);assert.equal(k.tier,1);assert.deepEqual(k.matches,['Arts']);assert.equal(k.score,68);
-assert.equal(pick({region:'Northeast'},'durga-puja').cost,null);
+assert.equal(pick({region:'Northeast'},'durga-puja').cost,17595);
 assert.equal(pick({region:'Northeast'},'durga-puja').tier,0);
 assert.equal(pick({children:2,rate:100,budget:300},'durga-puja').cost,326.6);
 assert.equal(pick({children:2,rate:100,budget:300},'durga-puja').fits,false);
@@ -21,3 +21,16 @@ assert.equal(search({start:'',budget:null}).results.length,62);
 assert(search({start:'',month:'10'}).results.every(r=>r.f.months.includes(10)&&!r.events.length));
 assert.throws(()=>search({start:'2027-02-29'}));assert.throws(()=>search({rate:0}));assert.throws(()=>search({days:0}));
 console.log('Smart finder passed');
+const all=search({start:'',budget:null}).results;
+assert(all.every(r=>r.cost>0&&Number.isFinite(r.cost)));
+const family={children:2,childPercent:50};
+const familyCost=pick(family,'durga-puja').cost;
+assert(familyCost<32660&&familyCost>16330);
+assert.equal(pick({...family,style:'luxury'},'durga-puja').cost,Math.round(familyCost*250)/100);
+assert.equal(pick({style:'budget'},'durga-puja').cost,10614.5);
+const generate=require('../journey-core');
+for(const style of ['budget','standard','luxury']){
+ const prefs={...base,...family,style,rate:114.35,currency:'GBP'};
+ const result=pick(prefs,'durga-puja');
+ assert.equal(generate(db,[result],prefs).total,result.cost);
+}
