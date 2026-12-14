@@ -1,7 +1,9 @@
 {
   "version": 1,
-  "contentVersion": "fa6d866647cc080b",
+  "contentVersion": "2f10a721c2828b68",
   "shell": [
+    "shared.html",
+    "share.js",
     "allowance.js",
     "journey-core.js",
     "journey.js",

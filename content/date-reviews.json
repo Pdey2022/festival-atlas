@@ -154,5 +154,101 @@
         "url": "https://www.tourism.rajasthan.gov.in/fairs-and-festivals.html"
       }
     ]
+  },
+  {
+    "festival": "vaisakhi",
+    "year": 2027,
+    "status": "Provisional",
+    "eventIds": [
+      "vaisakhi-reference-2027"
+    ],
+    "checked": "2026-12-14",
+    "note": "Holiday reference only. Confirm procession routes and gurdwara access locally.",
+    "sources": [
+      {
+        "label": "IIT Bombay · 2027 holiday list",
+        "url": "https://iitb.ac.in/holidayslist"
+      }
+    ]
+  },
+  {
+    "festival": "vishu",
+    "year": 2027,
+    "status": "Provisional",
+    "eventIds": [
+      "vishu-reference-2027"
+    ],
+    "checked": "2026-12-14",
+    "note": "Holiday reference only. Check temple opening hours before planning a dawn visit.",
+    "sources": [
+      {
+        "label": "IIT Bombay · 2027 holiday list",
+        "url": "https://iitb.ac.in/holidayslist"
+      }
+    ]
+  },
+  {
+    "festival": "tamil-puthandu",
+    "year": 2027,
+    "status": "Provisional",
+    "eventIds": [
+      "tamil-puthandu-reference-2027"
+    ],
+    "checked": "2026-12-14",
+    "note": "Holiday reference only. Check temple schedules and public events in your chosen town.",
+    "sources": [
+      {
+        "label": "IIT Bombay · 2027 holiday list",
+        "url": "https://iitb.ac.in/holidayslist"
+      }
+    ]
+  },
+  {
+    "festival": "bohag-bihu",
+    "year": 2027,
+    "status": "Provisional",
+    "eventIds": [
+      "bohag-bihu-reference-2027"
+    ],
+    "checked": "2026-12-14",
+    "note": "Holiday reference only. Local Bihu stages run on separate schedules across several days.",
+    "sources": [
+      {
+        "label": "IIT Bombay · 2027 holiday list",
+        "url": "https://iitb.ac.in/holidayslist"
+      }
+    ]
+  },
+  {
+    "festival": "rath-yatra",
+    "year": 2027,
+    "status": "Provisional",
+    "eventIds": [
+      "rath-yatra-reference-2027"
+    ],
+    "checked": "2026-12-14",
+    "note": "Holiday reference only. Wait for the Puri temple programme and local access arrangements.",
+    "sources": [
+      {
+        "label": "IIT Bombay · 2027 holiday list",
+        "url": "https://iitb.ac.in/holidayslist"
+      }
+    ]
+  },
+  {
+    "festival": "chhath-puja",
+    "year": 2027,
+    "status": "Provisional",
+    "eventIds": [
+      "chhath-puja-reference-2027"
+    ],
+    "checked": "2026-12-14",
+    "note": "Holiday reference only. Confirm the ghat and both evening and dawn arrangements locally.",
+    "sources": [
+      {
+        "label": "IIT Bombay · 2027 holiday list",
+        "url": "https://iitb.ac.in/holidayslist"
+      }
+    ]
   }
 ]

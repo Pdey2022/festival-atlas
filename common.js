@@ -81,3 +81,27 @@ window.AtlasUI={refresh,toast,copy,card,reviewNote};refresh();
  document.body.append(dock);
  document.body.classList.add('has-atlas-dock');
 })();
+
+// Planning notes use the festival's usual months, never a predicted event date.
+(()=>{
+ const id=document.querySelector('main[data-festival]')?.dataset.festival;
+ const f=window.ATLAS?.festivals.find(x=>x.id===id);
+ const intro=document.querySelector('.festival-lede');
+ if(!f||!intro)return;
+ const panel=document.createElement('details');
+ panel.className='info-box visit-brief';
+ const months=f.months;
+ const season=months.some(m=>m>=6&&m<=9)?'Southwest monsoon season: check rain and road conditions and keep a covered alternative.':
+ months.some(m=>m>=10)?'Post-monsoon season: check for showers, especially on the southern peninsula.':
+ months.some(m=>m>=3)?'Pre-monsoon season: check afternoon heat and plan a shaded break.':
+ months.length?'Winter season: check early morning temperatures and visibility before travelling.':'The month varies. Check local conditions once your dates are set.';
+ const large=['durga-puja','rath-yatra','chhath-puja','ganesh-chaturthi','kumbh-mela','holi','dev-deepawali','diwali','pushkar-fair','hornbill-festival'].includes(id);
+ const advice={
+  'durga-puja':['Expect queues at popular pandals in the evening. Visit one neighbourhood at a time.','Choose a refundable stay near a Metro station and check night service before leaving.'],
+  'rath-yatra':['Plan for dense crowds along the chariot route. Agree a meeting point away from the procession.','Check Puri traffic restrictions before choosing your drop-off point.'],
+  'chhath-puja':['Allow extra time near ghats at sunset and sunrise. Keep worship areas clear.','Confirm which ghats admit visitors and arrange a return journey before dawn.'],
+  'hornbill-festival':['Leave time for queues around performance sessions.','Check festival passes, entry requirements and return transport from Kisama before booking.']
+ }[id]||[large?'Allow for queues at peak celebrations. Try an earlier visit and agree a meeting point.':'Attendance varies by venue. Ask hosts about busy sessions and quieter visiting times.',large?'Shortlist refundable rooms early. Check access and return transport before paying.':'Check public access and ticket requirements with the host before committing to travel.'];
+ panel.innerHTML='<summary>Weather, crowds &amp; booking tips</summary><p><b>Seasonal outlook</b> · '+season+' This is a broad India-wide guide, not a forecast. <a href="https://mausam.imd.gov.in/">Check local weather at IMD ↗</a></p><p><b>Crowds</b> · '+advice[0]+'</p><p><b>Before booking</b> · '+advice[1]+'</p><a href="../calendar.html?year=2027&festival='+id+'">Check 2027 listings →</a>';
+ intro.after(panel);
+})();
