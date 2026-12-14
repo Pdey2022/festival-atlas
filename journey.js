@@ -105,6 +105,7 @@ $('journey-build').onclick=()=>{
    };
    $('route-map').open=trip.entries.length>1;
    window.renderJourneyMap(trip);
+   window.showTripShare(trip);
    window.planStep(4);
  }catch(error){warning.textContent=error.message;warning.focus();}
 };

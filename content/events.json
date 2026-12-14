@@ -448,5 +448,134 @@
     "checked": "2026-11-09",
     "states": [],
     "nationwide": true
+  },
+  {
+    "id": "vaisakhi-reference-2027",
+    "festival": "vaisakhi",
+    "title": "Vaisakhi — holiday reference",
+    "year": 2027,
+    "start": "2027-04-14",
+    "end": "2027-04-14",
+    "status": "Provisional",
+    "kind": "Holiday reference",
+    "place": "Observance only; local programme unconfirmed",
+    "source": "https://iitb.ac.in/holidayslist",
+    "note": "Holiday reference only. Confirm procession routes and gurdwara access locally.",
+    "checked": "2026-12-14",
+    "states": [
+      "PB",
+      "HR"
+    ],
+    "nationwide": false
+  },
+  {
+    "id": "vishu-reference-2027",
+    "festival": "vishu",
+    "title": "Vishu — holiday reference",
+    "year": 2027,
+    "start": "2027-04-14",
+    "end": "2027-04-14",
+    "status": "Provisional",
+    "kind": "Holiday reference",
+    "place": "Observance only; local programme unconfirmed",
+    "source": "https://iitb.ac.in/holidayslist",
+    "note": "Holiday reference only. Check temple opening hours before planning a dawn visit.",
+    "checked": "2026-12-14",
+    "states": [
+      "KL"
+    ],
+    "nationwide": false
+  },
+  {
+    "id": "tamil-puthandu-reference-2027",
+    "festival": "tamil-puthandu",
+    "title": "Tamil Puthandu — holiday reference",
+    "year": 2027,
+    "start": "2027-04-14",
+    "end": "2027-04-14",
+    "status": "Provisional",
+    "kind": "Holiday reference",
+    "place": "Observance only; local programme unconfirmed",
+    "source": "https://iitb.ac.in/holidayslist",
+    "note": "Holiday reference only. Check temple schedules and public events in your chosen town.",
+    "checked": "2026-12-14",
+    "states": [
+      "TN"
+    ],
+    "nationwide": false
+  },
+  {
+    "id": "bohag-bihu-reference-2027",
+    "festival": "bohag-bihu",
+    "title": "Bohag Bihu — holiday reference",
+    "year": 2027,
+    "start": "2027-04-15",
+    "end": "2027-04-15",
+    "status": "Provisional",
+    "kind": "Holiday reference",
+    "place": "Observance only; local programme unconfirmed",
+    "source": "https://iitb.ac.in/holidayslist",
+    "note": "Holiday reference only. Local Bihu stages run on separate schedules across several days.",
+    "checked": "2026-12-14",
+    "states": [
+      "AS"
+    ],
+    "nationwide": false
+  },
+  {
+    "id": "rath-yatra-reference-2027",
+    "festival": "rath-yatra",
+    "title": "Rath Yatra — holiday reference",
+    "year": 2027,
+    "start": "2027-07-05",
+    "end": "2027-07-05",
+    "status": "Provisional",
+    "kind": "Holiday reference",
+    "place": "Observance only; local programme unconfirmed",
+    "source": "https://iitb.ac.in/holidayslist",
+    "note": "Holiday reference only. Wait for the Puri temple programme and local access arrangements.",
+    "checked": "2026-12-14",
+    "states": [
+      "OR"
+    ],
+    "nationwide": false
+  },
+  {
+    "id": "chhath-puja-reference-2027",
+    "festival": "chhath-puja",
+    "title": "Chhath Puja — holiday reference",
+    "year": 2027,
+    "start": "2027-11-04",
+    "end": "2027-11-04",
+    "status": "Provisional",
+    "kind": "Holiday reference",
+    "place": "Observance only; local programme unconfirmed",
+    "source": "https://iitb.ac.in/holidayslist",
+    "note": "Holiday reference only. Confirm the ghat and both evening and dawn arrangements locally.",
+    "checked": "2026-12-14",
+    "states": [
+      "BR",
+      "JH",
+      "UP",
+      "DL"
+    ],
+    "nationwide": false
+  },
+  {
+    "id": "sankranti-jaipur-2027",
+    "festival": "sankranti",
+    "title": "Jaipur Kite Festival",
+    "year": 2027,
+    "start": "2027-01-14",
+    "end": "2027-01-14",
+    "status": "Published listing",
+    "place": "Jal Mahal, Jaipur",
+    "source": "https://www.incredibleindia.gov.in/en/festivals-and-events/rajasthan/kite-festival",
+    "note": "Jaipur programme only. Check access and timings with Rajasthan Tourism.",
+    "checked": "2026-12-14",
+    "states": [
+      "RJ"
+    ],
+    "nationwide": false
   }
 ]
